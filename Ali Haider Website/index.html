@@ -262,22 +262,25 @@
     class="w-full h-full"
     style="object-fit: cover; object-position: center; border-radius: 16px;">
   </video>
-  <div id="unmuteBtn" style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.6); color: white; padding: 8px 14px; border-radius: 20px; font-size: 14px; cursor: pointer;">
-    🔊 Tap for sound
-  </div>
+  <div style="position: relative; width: 100%; height: 300px; overflow: hidden; border-radius: 16px;" onclick="unmuteVideo()">
+  <video 
+    id="myVideo"
+    src="ssstik.io_1786068035415.mp4" 
+    autoplay 
+    loop 
+    muted 
+    playsinline 
+    alt="Ali Haider Memory"
+    style="width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 16px;">
+  </video>
 </div>
 
 <script>
 function unmuteVideo() {
   const vid = document.getElementById('myVideo');
   vid.muted = false;
-  document.getElementById('unmuteBtn').style.display = 'none';
 }
 </script>
-          </div>
-          <p class="font-serif italic text-base text-stone-700 font-semibold">"Video Bananda Pata Lagda...."</p>
-        </div>
-      </div>
 
       <p class="animate-item text-stone-300 text-lg mb-8 max-w-md">
         Every hangout with you turns into a memory worth replaying.
