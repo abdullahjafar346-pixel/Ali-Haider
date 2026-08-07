@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" class="dark h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday, Ali Haider!</title>
+  
+  <!-- CDN Dependencies -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0c0a09;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    /* Animated Aurora Background Layer */
+    .aurora-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #0c0a09;
+    }
+
+    .aurora-blob {
+      position: absolute;
+      filter: blur(90px);
+      border-radius: 50%;
+      opacity: 0.5;
+      animation: floatAurora 18s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+      top: -10%;
+      left: -10%;
+      width: 55vw;
+      height: 55vw;
+      background: hsla(210, 89%, 60%, 0.35);
+      animation-duration: 22s;
+    }
+
+    .blob-2 {
+      bottom: -10%;
+      right: -10%;
+      width: 60vw;
+      height: 60vw;
+      background: hsla(282, 82%, 54%, 0.3);
+      animation-duration: 26s;
+    }
+
+    .blob-3 {
+      top: 30%;
+      left: 25%;
+      width: 45vw;
+      height: 45vw;
+      background: hsla(35, 90%, 60%, 0.25);
+      animation-duration: 19s;
+    }
+
+    .blob-4 {
+      bottom: 10%;
+      left: -5%;
+      width: 50vw;
+      height: 50vw;
+      background: hsla(170, 80%, 50%, 0.25);
+      animation-duration: 24s;
+    }
+
+    @keyframes floatAurora {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      50% { transform: translate(80px, 40px) scale(1.1) rotate(180deg); }
+      100% { transform: translate(-40px, 80px) scale(0.95) rotate(360deg); }
+    }
+
+    /* Canvas Layer */
+    #three-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Styling */
+    .glass-card {
+      background: rgba(18, 18, 24, 0.55);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* Title Gradient Clip */
+    .gradient-text {
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #f3e8ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Gradient Buttons */
+    .btn-gradient {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 30px rgba(124, 58, 237, 0.7);
+    }
+
+    .btn-gradient:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Polaroid 3D Tilt Effect */
+    .polaroid-wrapper {
+      perspective: 1000px;
+    }
+
+    .polaroid-card {
+      transition: transform 0.15s ease-out;
+      transform-style: preserve-3d;
+    }
+  </style>
+</head>
+
+<body class="h-full min-h-screen flex flex-col justify-between items-center relative overflow-x-hidden select-none">
+
+  <!-- Background Layer 1: Aurora Ambient Lights -->
+  <div class="aurora-container">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+    <div class="aurora-blob blob-4"></div>
+  </div>
+
+  <!-- Background Layer 2: Three.js Canvas -->
+  <canvas id="three-canvas"></canvas>
+
+  <!-- Global Header / Progress Bar -->
+  <header class="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm">
+    <div class="glass-card rounded-full p-1.5 shadow-xl border border-white/10">
+      <div id="progress-fill" class="h-2 rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 transition-all duration-500 ease-out w-1/5 shadow-[0_0_12px_rgba(99,102,241,0.8)]"></div>
+    </div>
+  </header>
+
+  <!-- Main Journey Container -->
+  <main class="relative z-10 w-full max-w-2xl px-4 my-auto pt-24 pb-12">
+
+    <!-- STEP 1: The Grand Welcome -->
+    <section id="step-1" class="step-card glass-card rounded-3xl p-8 md:p-12 text-center flex flex-col items-center">
+      <div class="animate-item text-7xl mb-6 filter drop-shadow-[0_0_25px_rgba(245,158,11,0.5)] animate-bounce">
+        🌟
+      </div>
+      <h1 class="animate-item font-serif text-4xl md:text-5xl font-extrabold mb-4 gradient-text tracking-tight">
+        Hey Ali,
+      </h1>
+      <p class="animate-item text-lg md:text-xl text-stone-300 font-normal leading-relaxed mb-8 max-w-md">
+        I built a little world for you, just to bring a smile to your face on your special day, brother.
+      </p>
+      <button onclick="nextStep(2)" class="animate-item btn-gradient px-8 py-4 rounded-full font-semibold text-lg text-white tracking-wide">
+        Let's Begin
+      </button>
+    </section>
+
+    <!-- STEP 2: The Core Message -->
+    <section id="step-2" class="step-card glass-card rounded-3xl p-8 md:p-12 text-center flex flex-col items-center hidden">
+      <div class="animate-item text-7xl mb-6 filter drop-shadow-[0_0_25px_rgba(168,85,247,0.5)]">
+        🎉
+      </div>
+      <h2 class="animate-item font-serif text-4xl md:text-5xl font-bold mb-4 gradient-text">
+        Happy Birthday!
+      </h2>
+      <p class="animate-item text-lg md:text-xl text-stone-300 leading-relaxed mb-8 max-w-lg">
+        Another year of you making everyone around you laugh and feel better. Grateful to have a friend like you.
+      </p>
+      <button onclick="nextStep(3)" class="animate-item btn-gradient px-8 py-4 rounded-full font-semibold text-lg text-white tracking-wide">
+        There's more...
+      </button>
+    </section>
+
+    <!-- STEP 3: The Reasons Why (Bento Grid) -->
+    <section id="step-3" class="step-card glass-card rounded-3xl p-6 md:p-10 text-center hidden">
+      <h2 class="animate-item font-serif text-3xl md:text-4xl font-bold mb-8 gradient-text">
+        A Few Things I Value About You
+      </h2>
+      
+      <!-- Bento Grid Layout -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left mb-8">
+        
+        <!-- Bento Card 1 (Spans 2 cols) -->
+        <div class="animate-item md:col-span-2 bg-stone-900/60 border border-white/10 rounded-2xl p-6 backdrop-blur-md hover:border-blue-500/40 transition-colors">
+          <div class="text-2xl mb-2">🤝 <span class="font-bold text-white text-lg">Your Loyalty</span></div>
+          <p class="text-stone-300 text-sm md:text-base">The way you always have my back, no matter what, is something truly rare and valuable.</p>
+        </div>
+
+        <!-- Bento Card 2 -->
+        <div class="animate-item md:col-span-1 bg-stone-900/60 border border-white/10 rounded-2xl p-6 backdrop-blur-md hover:border-purple-500/40 transition-colors">
+          <div class="text-2xl mb-2">😂 <span class="font-bold text-white text-lg">That Humor</span></div>
+          <p class="text-stone-300 text-sm">You always know how to lighten the mood no matter how stressful things get.</p>
+        </div>
+
+        <!-- Bento Card 3 (Spans 2 cols on mobile, 1 on desktop for layout balance) -->
+        <div class="animate-item md:col-span-1 bg-stone-900/60 border border-white/10 rounded-2xl p-6 backdrop-blur-md hover:border-amber-500/40 transition-colors">
+          <div class="text-2xl mb-2">🔥 <span class="font-bold text-white text-lg">Your Energy</span></div>
+          <p class="text-stone-300 text-sm">Your drive and enthusiasm are contagious. Being around you makes everything more fun.</p>
+        </div>
+
+      </div>
+
+      <button onclick="nextStep(4)" class="animate-item btn-gradient px-8 py-4 rounded-full font-semibold text-lg text-white tracking-wide">
+        Remember this?
+      </button>
+    </section>
+
+    <!-- STEP 4: The Shared Memory -->
+    <section id="step-4" class="step-card glass-card rounded-3xl p-8 md:p-12 text-center flex flex-col items-center hidden">
+      <h2 class="animate-item font-serif text-3xl md:text-4xl font-bold mb-6 gradient-text">
+        LEVEL...🔥
+      </h2>
+
+      <!-- Floating Polaroid Container -->
+      <div class="animate-item polaroid-wrapper mb-6">
+        <div id="polaroid" class="polaroid-card bg-white p-4 pb-6 rounded-lg shadow-2xl border border-stone-200 text-stone-800 rotate-[-2deg] hover:rotate-0 transition-all duration-300 max-w-xs mx-auto">
+          <div class="overflow-hidden rounded bg-stone-100 aspect-square mb-4">
+            <video src="ssstik.io_1786068035415.mp4" autoplay alt="Ali Haider Memory" class="w-full h-full object-cover" style="border-radius: 16px;">
+            </video>
+          </div>
+          <p class="font-serif italic text-base text-stone-700 font-semibold">"Video Bananda Pata Lagda...."</p>
+        </div>
+      </div>
+
+      <p class="animate-item text-stone-300 text-lg mb-8 max-w-md">
+        Every hangout with you turns into a memory worth replaying.
+      </p>
+
+      <button onclick="nextStep(5)" class="animate-item btn-gradient px-8 py-4 rounded-full font-semibold text-lg text-white tracking-wide">
+        One last thing...
+      </button>
+    </section>
+
+    <!-- STEP 5: The Birthday Wish & Finale -->
+    <section id="step-5" class="step-card glass-card rounded-3xl p-8 md:p-12 text-center flex flex-col items-center hidden">
+      <div class="animate-item text-7xl mb-6 filter drop-shadow-[0_0_25px_rgba(245,158,11,0.5)]">
+        🎂
+      </div>
+      <h2 class="animate-item font-serif text-4xl md:text-5xl font-bold mb-4 gradient-text">
+        My Wish For You
+      </h2>
+      <p class="animate-item text-lg md:text-xl text-stone-300 leading-relaxed mb-6 max-w-lg">
+        May the next year bring you all the success, good health, and happiness you truly deserve. May your dreams soar higher than ever.
+      </p>
+
+      <!-- Reserved Space for Final Reveal Message -->
+      <div id="final-message" class="hidden opacity-0 transform translate-y-4 my-6 p-6 rounded-2xl bg-gradient-to-r from-blue-600/30 via-purple-600/30 to-amber-500/30 border border-amber-300/40 text-center backdrop-blur-lg w-full">
+        <h3 class="font-serif text-3xl md:text-4xl font-extrabold text-amber-200 tracking-wide drop-shadow-[0_0_15px_rgba(251,191,36,0.6)]">
+          Happy Birthday, Ali Haider! 🎉
+        </h3>
+      </div>
+
+      <button id="celebrate-btn" onclick="triggerGrandFinale()" class="animate-item btn-gradient px-10 py-4 rounded-full font-bold text-xl text-white tracking-wide mt-2">
+        Celebrate!
+      </button>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 py-4 text-center text-xs text-stone-500 font-medium">
+    Made with ❤️ for Ali Haider
+  </footer>
+
+  <!-- Script Implementation -->
+  <script>
+    /* ===================================================
+       1. THREE.JS 3D BACKGROUND SHAPES
+       =================================================== */
+    const canvas = document.getElementById('three-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+
+    const pointLight = new THREE.PointLight(0x3b82f6, 2, 50);
+    pointLight.position.set(10, 10, 10);
+    scene.add(pointLight);
+
+    const goldLight = new THREE.PointLight(0xf59e0b, 2, 50);
+    goldLight.position.set(-10, -10, 10);
+    scene.add(goldLight);
+
+    // Geometries & Materials for 3D Floating Elements
+    const geometries = [
+      new THREE.IcosahedronGeometry(0.8, 0),
+      new THREE.OctahedronGeometry(0.7, 0),
+      new THREE.TetrahedronGeometry(0.9, 0)
+    ];
+
+    const colors = [0x3b82f6, 0xa855f7, 0xf59e0b, 0x14b8a6];
+    const shapes = [];
+
+    // Create 24 3D Floating Objects
+    for (let i = 0; i < 24; i++) {
+      const geom = geometries[Math.floor(Math.random() * geometries.length)];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      
+      const mat = new THREE.MeshStandardMaterial({
+        color: color,
+        metalness: 0.2,
+        roughness: 0.3,
+        transparent: true,
+        opacity: 0.75,
+        wireframe: Math.random() > 0.6
+      });
+
+      const mesh = new THREE.Mesh(geom, mat);
+      
+      // Random Initial Positions
+      mesh.position.x = (Math.random() - 0.5) * 30;
+      mesh.position.y = (Math.random() - 0.5) * 30;
+      mesh.position.z = (Math.random() - 0.5) * 15 - 5;
+
+      mesh.rotation.x = Math.random() * Math.PI;
+      mesh.rotation.y = Math.random() * Math.PI;
+
+      // Custom motion parameters
+      mesh.userData = {
+        speedX: (Math.random() - 0.5) * 0.005,
+        speedY: (Math.random() - 0.5) * 0.005,
+        rotSpeedX: (Math.random() - 0.5) * 0.02,
+        rotSpeedY: (Math.random() - 0.5) * 0.02,
+        initialY: mesh.position.y,
+        timeOffset: Math.random() * Math.PI * 2
+      };
+
+      shapes.push(mesh);
+      scene.add(mesh);
+    }
+
+    camera.position.z = 12;
+
+    // Animation Loop
+    let clock = new THREE.Clock();
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      const elapsedTime = clock.getElapsedTime();
+
+      shapes.forEach(mesh => {
+        mesh.rotation.x += mesh.userData.rotSpeedX;
+        mesh.rotation.y += mesh.userData.rotSpeedY;
+        
+        // Gentle Floating Sine Wave
+        mesh.position.y = mesh.userData.initialY + Math.sin(elapsedTime + mesh.userData.timeOffset) * 0.5;
+        mesh.position.x += mesh.userData.speedX;
+
+        // Wrap around screen bounds
+        if (mesh.position.x > 18) mesh.position.x = -18;
+        if (mesh.position.x < -18) mesh.position.x = 18;
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    // Handle Window Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+
+    /* ===================================================
+       2. STEP NAVIGATION & GSAP ANIMATIONS
+       =================================================== */
+    let currentStep = 1;
+    const totalSteps = 5;
+
+    function nextStep(stepNumber) {
+      const currentEl = document.getElementById(`step-${currentStep}`);
+      const nextEl = document.getElementById(`step-${stepNumber}`);
+
+      if (!nextEl) return;
+
+      // Fade out current step card
+      gsap.to(currentEl, {
+        opacity: 0,
+        y: -30,
+        scale: 0.95,
+        duration: 0.4,
+        ease: "power2.in",
+        onComplete: () => {
+          currentEl.classList.add('hidden');
+          nextEl.classList.remove('hidden');
+          
+          // Animate next step card in
+          gsap.fromTo(nextEl, 
+            { opacity: 0, y: 30, scale: 0.95 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power2.out" }
+          );
+
+          // Stagger internal elements
+          const items = nextEl.querySelectorAll('.animate-item');
+          if (items.length) {
+            gsap.fromTo(items,
+              { opacity: 0, y: 20 },
+              { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out", delay: 0.1 }
+            );
+          }
+
+          currentStep = stepNumber;
+          updateProgressBar();
+        }
+      });
+    }
+
+    function updateProgressBar() {
+      const fill = document.getElementById('progress-fill');
+      const percentage = (currentStep / totalSteps) * 100;
+      fill.style.width = `${percentage}%`;
+    }
+
+    // Initial Trigger for Step 1 Animations
+    window.addEventListener('DOMContentLoaded', () => {
+      const items = document.querySelectorAll('#step-1 .animate-item');
+      gsap.fromTo(items,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power2.out", delay: 0.2 }
+      );
+    });
+
+
+    /* ===================================================
+       3. POLAROID 3D PARALLAX EFFECT (STEP 4)
+       =================================================== */
+    const polaroid = document.getElementById('polaroid');
+    if (polaroid) {
+      polaroid.addEventListener('mousemove', (e) => {
+        const rect = polaroid.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        
+        gsap.to(polaroid, {
+          rotateY: x * 0.08,
+          rotateX: -y * 0.08,
+          duration: 0.3,
+          ease: "power2.out"
+        });
+      });
+
+      polaroid.addEventListener('mouseleave', () => {
+        gsap.to(polaroid, {
+          rotateY: 0,
+          rotateX: 0,
+          rotate: -2,
+          duration: 0.8,
+          ease: "elastic.out(1, 0.4)"
+        });
+      });
+    }
+
+
+    /* ===================================================
+       4. GRAND FINALE SEQUENCE
+       =================================================== */
+    function triggerGrandFinale() {
+      const celebrateBtn = document.getElementById('celebrate-btn');
+      const finalMsg = document.getElementById('final-message');
+
+      // 1. Disable & Hide Button
+      celebrateBtn.style.pointerEvents = 'none';
+      gsap.to(celebrateBtn, {
+        opacity: 0,
+        scale: 0.8,
+        duration: 0.4,
+        onComplete: () => celebrateBtn.classList.add('hidden')
+      });
+
+      // 2. Reveal Final Wish Message
+      finalMsg.classList.remove('hidden');
+      gsap.to(finalMsg, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.8,
+        delay: 0.3,
+        ease: "back.out(1.7)"
+      });
+
+      // 3. Multi-Layer Canvas Confetti Explosion
+      const duration = 5 * 1000;
+      const animationEnd = Date.now() + duration;
+
+      // Bottom Corner Cannon Bursts
+      confetti({ particleCount: 100, spread: 70, origin: { x: 0.1, y: 0.9 }, colors: ['#3b82f6', '#f59e0b', '#a855f7'] });
+      confetti({ particleCount: 100, spread: 70, origin: { x: 0.9, y: 0.9 }, colors: ['#3b82f6', '#f59e0b', '#a855f7'] });
+
+      // Continuous Shower
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+        
+        const particleCount = 30 * (timeLeft / duration);
+        
+        // Standard Confetti
+        confetti({
+          particleCount,
+          startVelocity: 30,
+          spread: 360,
+          ticks: 60,
+          origin: { x: Math.random(), y: Math.random() - 0.2 }
+        });
+
+        // Emoji Shower (🎉, 🌟, 🎂)
+        confetti({
+          particleCount: 2,
+          spread: 360,
+          ticks: 60,
+          origin: { x: Math.random(), y: Math.random() - 0.2 },
+          shapes: ['square'],
+          scalar: 1.2
+        });
+      }, 250);
+
+      // 4. Three.js Objects Swirl & Ascent Finale
+      shapes.forEach((mesh, index) => {
+        gsap.to(mesh.position, {
+          y: mesh.position.y + 35,
+          x: mesh.position.x + (Math.random() - 0.5) * 30,
+          duration: 3.5 + Math.random() * 2,
+          ease: "power2.in",
+          delay: index * 0.03
+        });
+
+        gsap.to(mesh.material, {
+          opacity: 0,
+          duration: 3,
+          delay: 1 + index * 0.03
+        });
+      });
+    }
+  </script>
+</body>
+</html>
